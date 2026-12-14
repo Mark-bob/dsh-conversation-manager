@@ -17,7 +17,7 @@
 
 ## 安装
 
-要求：已安装并运行 DeepSeek Harness（桌面版或 Web 版），Node.js ≥ 20。
+要求：已安装并运行 DeepSeek Harness `0.3.0-rc.2`（桌面版或 Web 版），Node.js ≥ 20。本插件声明 `engines.dsh: ^0.3.0-rc.2`；会话 ID 同时支持 `session-<uuid>` 与裸 `<uuid>` 两种形式。
 
 ```bash
 git clone https://github.com/Mark-bob/dsh-conversation-manager.git

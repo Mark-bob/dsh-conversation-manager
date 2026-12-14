@@ -130,6 +130,17 @@ assert.equal(result.code, 'bad-id')
 result = await cleaner.removeSession('session-00000000-0000-4000-8000-00000000000x')
 assert.equal(result.code, 'bad-id')
 
+// Bare UUID Session ids (subagent Sessions on current DSH) are accepted.
+const bareId = '00000000-0000-4000-8000-000000000020'
+headers.set(bareId, { id: bareId, createdAt: 0, cwd: 'D:\\test', isSeeded: false, origin: 'subagent' })
+sizes.set(bareId, 16)
+const bareDir = await makeSession(bareId, 16)
+result = await cleaner.removeSession(bareId)
+assert.equal(result.ok, true)
+await assert.rejects(fs.stat(bareDir))
+headers.delete(bareId)
+sizes.delete(bareId)
+
 // 5. A real deletion removes the log directory and the projection row.
 result = await cleaner.removeSession(orphan)
 assert.equal(result.ok, true)
@@ -233,6 +244,19 @@ payload = await response.json()
 assert.equal(payload.results[0].ok, true)
 assert.deepEqual(unarchiveCalls[0], { id: live })
 
+// Bare UUID subagent Session ids pass the archive route validation too.
+const bareArchiveId = '00000000-0000-4000-8000-000000000021'
+response = await archiveHandler(
+  new Request(archiveUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'unarchive', ids: [bareArchiveId] }),
+  }),
+)
+payload = await response.json()
+assert.equal(payload.results[0].ok, true)
+assert.ok(unarchiveCalls.some((call) => call.id === bareArchiveId))
+
 // The pin outranks archive: a pinned conversation is never archived (which would
 // drop the pin), while unarchiving it stays available.
 const pinnedId = uuid(12)
@@ -321,6 +345,19 @@ response = await pinHandler(
 payload = await response.json()
 assert.equal(payload.results[0].ok, true)
 assert.ok(unpinCalls.includes(pinnableId))
+
+// Bare UUID subagent Session ids pass the pin route validation too.
+const barePinId = '00000000-0000-4000-8000-000000000022'
+response = await pinHandler(
+  new Request(pinUrl, {
+    method: 'POST',
+    headers: pinHeaders,
+    body: JSON.stringify({ action: 'unpin', ids: [barePinId] }),
+  }),
+)
+payload = await response.json()
+assert.equal(payload.results[0].ok, true)
+assert.ok(unpinCalls.includes(barePinId))
 
 response = await pinHandler(
   new Request(pinUrl, {

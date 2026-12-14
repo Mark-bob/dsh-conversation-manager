@@ -27,8 +27,12 @@ import { promises as fs } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
 
-/** Stored Session ids are `session-<uuid>`. Anything else is refused outright. */
-const SESSION_ID = /^session-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/**
+ * Stored Session ids are `session-<uuid>` for user Sessions, while subagent
+ * Sessions can carry a bare `<uuid>` (observed on DSH 0.3.0-rc.2). Both forms
+ * are accepted; any other id is refused outright.
+ */
+const SESSION_ID = /^(?:session-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** A directory only counts as a Session directory when it holds a log generation. */
 const SESSION_LOG_FILE = /^session\.v\d+\.jsonl(\.zstd)?$/i
